@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>业务记录展示</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; background: #f5f6f8; color: #2c3e50; }
+  .header { background: #fff; padding: 16px 24px; border-bottom: 1px solid #e8eaed; display: flex; align-items: center; justify-content: space-between; }
+  .header h1 { font-size: 18px; }
+  .container { max-width: 1080px; margin: 24px auto; padding: 0 16px; }
+  .toolbar { display: flex; gap: 12px; margin-bottom: 16px; }
+  .toolbar input { flex: 1; padding: 8px 12px; border: 1px solid #d9dce1; border-radius: 6px; font-size: 14px; }
+  table { width: 100%; background: #fff; border-radius: 8px; border-collapse: collapse; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+  th, td { padding: 12px 16px; text-align: left; font-size: 14px; border-bottom: 1px solid #f0f1f3; }
+  th { background: #fafbfc; color: #6b7280; font-weight: 500; }
+  .badge { display: inline-block; padding: 2px 10px; border-radius: 10px; font-size: 12px; }
+  .badge.done { background: #e6f7ef; color: #0f9d58; }
+  .badge.pending { background: #fff7e6; color: #d48806; }
+  .badge.failed { background: #fdeeee; color: #cf1322; }
+  .empty { text-align: center; padding: 48px 0; color: #9ca3af; }
+</style>
+</head>
+<body>
+  <div class="header">
+    <h1>业务记录</h1>
+    <span id="total">共 0 条</span>
+  </div>
+  <div class="container">
+    <div class="toolbar">
+      <input id="search" type="text" placeholder="搜索业务记录…">
+    </div>
+    <table>
+      <thead>
+        <tr><th>记录编号</th><th>业务名称</th><th>客户</th><th>创建时间</th><th>状态</th></tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+    <div class="empty" id="empty">暂无数据</div>
+  </div>
+<script>
+// ===== 数据接入层：接入 SaaS API 时替换此函数 =====
+// 预期返回: [{ id, name, customer, createdAt, status: 'done'|'pending'|'failed' }]
+async function fetchRecords() {
+  // TODO: 替换为真实 SaaS 接口，例如:
+  // const resp = await fetch('https://你的SaaS地址/api/records', { headers: { Authorization: 'Bearer xxx' } });
+  // return await resp.json();
+  return [
+    { id: 'R20261201-001', name: '营销外呼任务A', customer: '演示客户一', createdAt: '2026-12-01 10:20', status: 'done' },
+    { id: 'R20261201-002', name: '客户回访任务B', customer: '演示客户二', createdAt: '2026-12-01 14:35', status: 'pending' },
+    { id: 'R20261130-003', name: '满意度调查任务C', customer: '演示客户三', createdAt: '2026-11-30 09:12', status: 'failed' },
+  ];
+}
+
+const STATUS_TEXT = { done: '已完成', pending: '进行中', failed: '失败' };
+
+function render(list) {
+  const tbody = document.getElementById('tbody');
+  const empty = document.getElementById('empty');
+  document.getElementById('total').textContent = '共 ' + list.length + ' 条';
+  tbody.innerHTML = list.map(r => `
+    <tr>
+      <td>${r.id}</td>
+      <td>${r.name}</td>
+      <td>${r.customer}</td>
+      <td>${r.createdAt}</td>
+      <td><span class="badge ${r.status}">${STATUS_TEXT[r.status] || r.status}</span></td>
+    </tr>`).join('');
+  empty.style.display = list.length ? 'none' : 'block';
+}
+
+document.getElementById('search').addEventListener('input', e => {
+  const kw = e.target.value.trim().toLowerCase();
+  const list = window.__records.filter(r =>
+    !kw || [r.id, r.name, r.customer].some(v => String(v).toLowerCase().includes(kw)));
+  render(list);
+});
+
+fetchRecords().then(list => { window.__records = list; render(list); });
+</script>
+</body>
+</html>
